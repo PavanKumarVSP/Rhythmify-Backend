@@ -1,0 +1,44 @@
+pipeline {
+    agent any
+
+    tools {
+        maven '3.9.11'
+        jdk '21'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build & Test') {
+            steps {
+                dir('backend/DiscoveryServer') {
+                    bat 'mvn clean package'
+                }
+            }
+        }
+
+        stage('Deploy / Publish') {
+            steps {
+                dir('backend/DiscoveryServer') {
+                    bat 'mvn deploy'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            cleanWs()
+        }
+        success {
+            echo 'Pipeline succeeded'
+        }
+        failure {
+            echo 'Pipeline failed'
+        }
+    }
+}
